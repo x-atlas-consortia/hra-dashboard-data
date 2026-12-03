@@ -29,15 +29,15 @@ items:
             count: 5652
             source: Andi
       - title: HRA Requests
-        tooltip: Number of web requests for HRA-API and the HRA Portal up to September 9, 2026.
+        tooltip: Number of web requests for HRA-API and the HRA Portal up to December 2, 2026.
         sourceUrl: https://cdn.humanatlas.io/hra-dashboard-data/usage/total-requests.csv
         items:
           - label: HRA-API requests
-            count: 3620337
+            count: 4220029
           - label: HRA Portal requests
-            count: 5135521
+            count: 6310013
           - label: HRA KG requests
-            count: 5093617
+            count: 6744683
       - title: Ontology Requests
         tooltip: Number of web requests to HRA data via external data providers up to June 9, 2026.
         items:

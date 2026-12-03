@@ -1,197 +1,208 @@
 country,countryId,requests
-United States,840,2489646
-China,156,329735
-Hong Kong,344,320559
-France,250,257771
-Germany,276,219217
-Singapore,702,183763
-United Kingdom,826,130001
-Canada,124,106725
-Japan,392,81741
-India,356,77616
-Netherlands,528,66209
-Ireland,372,64461
-Russia,643,51952
-Ecuador,218,48776
-Australia,036,45218
-South Korea,410,44209
-Brazil,076,38890
-Spain,724,38887
-Italy,380,33564
-Switzerland,756,28660
-Sweden,752,27875
-Poland,616,27748
-Vietnam,704,26020
-Turkey,792,22873
-Argentina,032,22033
-Austria,040,21170
-Indonesia,360,21085
-Finland,246,17083
-Mexico,484,16333
-Bulgaria,100,14301
-Taiwan,158,13962
-Belgium,056,11142
-Malaysia,458,10562
-New Zealand,554,9867
-Portugal,620,9599
-Denmark,208,9519
-Norway,578,8641
-Thailand,764,8603
-Pakistan,586,8560
-Egypt,818,8120
-Hungary,348,7885
-Israel,376,7577
-Philippines,608,7257
-Colombia,170,7215
-Chile,152,7199
-Iran,364,6454
-Romania,642,5989
-Czechia,203,5528
-Luxembourg,442,5506
-South Africa,710,5469
-Ukraine,804,5461
-Bangladesh,050,4989
-Morocco,504,4532
-United Arab Emirates,784,4336
-Greece,300,4239
-Saudi Arabia,682,4038
-Algeria,012,3309
-Peru,604,2880
-Croatia,191,2632
-Seychelles,690,2485
-Iraq,368,2345
-Serbia,688,2313
-Nigeria,566,2237
-Lithuania,440,2173
-Uzbekistan,860,2037
-Kazakhstan,398,1991
-Venezuela,862,1846
-Sri Lanka,144,1837
-Kenya,404,1535
-Myanmar (Burma),104,1441
-Tunisia,788,1433
-Azerbaijan,031,1420
-Puerto Rico,630,1384
-Nepal,524,1384
-Cambodia,116,1334
-Slovakia,703,1210
-Uruguay,858,1153
-Armenia,051,1042
-Qatar,634,1033
-Georgia,268,1007
-Oman,512,1006
-Latvia,428,964
-Bosnia and Herzegovina,070,964
-Bolivia,068,950
-Jordan,400,944
-Ethiopia,231,872
-Estonia,233,750
-Belarus,112,721
+United States,840,2880671
+Hong Kong,344,442313
+China,156,439342
+France,250,292475
+Germany,276,248506
+Singapore,702,233073
+United Kingdom,826,152882
+India,356,138595
+Canada,124,122016
+Japan,392,95747
+Netherlands,528,89842
+Ireland,372,68304
+Brazil,076,63521
+Australia,036,58589
+Ecuador,218,56922
+South Korea,410,56765
+Russia,643,55816
+Spain,724,46430
+Indonesia,360,41050
+Italy,380,40403
+Poland,616,33126
+Switzerland,756,32708
+Turkey,792,32466
+Sweden,752,32237
+Vietnam,704,31767
+Argentina,032,31589
+Bulgaria,100,24188
+Austria,040,23945
+Mexico,484,22953
+Taiwan,158,22282
+Finland,246,20620
+Belgium,056,18899
+Colombia,170,14497
+Philippines,608,14259
+Egypt,818,13240
+Lithuania,440,12575
+Malaysia,458,12547
+New Zealand,554,12483
+Pakistan,586,12065
+Thailand,764,11596
+Denmark,208,11305
+Portugal,620,10915
+Israel,376,10865
+Norway,578,10080
+South Africa,710,10062
+Chile,152,9919
+Hungary,348,9296
+Romania,642,8896
+United Arab Emirates,784,8861
+Bangladesh,050,8271
+Ukraine,804,8016
+Iran,364,8002
+Czechia,203,7299
+Morocco,504,6623
+Saudi Arabia,682,6245
+Luxembourg,442,5719
+Greece,300,5082
+Seychelles,690,4954
+Algeria,012,4794
+Peru,604,4730
+Sri Lanka,144,4680
+Iraq,368,4610
+Venezuela,862,4455
+Nigeria,566,4011
+Uzbekistan,860,3803
+Croatia,191,3281
+Kazakhstan,398,3217
+Serbia,688,2949
+Kenya,404,2840
+Azerbaijan,031,2639
+Nepal,524,2203
+Tunisia,788,2107
+Qatar,634,2009
+Slovakia,703,1939
+Jordan,400,1851
+Bolivia,068,1822
+Puerto Rico,630,1729
+Uruguay,858,1710
+Georgia,268,1614
+Cambodia,116,1556
+Latvia,428,1552
+Oman,512,1498
+Myanmar (Burma),104,1482
+Ethiopia,231,1463
+Armenia,051,1428
+Estonia,233,1305
+Belarus,112,1287
+Paraguay,600,1252
+Dominican Republic,214,1232
+Slovenia,705,1188
+Lebanon,422,1164
+Bosnia and Herzegovina,070,1142
+Cyprus,196,1080
+Ghana,288,861
+Jamaica,388,859
+Albania,008,852
+Costa Rica,188,846
+North Macedonia,807,812
+Kuwait,414,808
+Guatemala,320,805
+Syria,760,740
 Belize,084,698
-Cyprus,196,689
-Slovenia,705,667
-Paraguay,600,643
-Costa Rica,188,635
-Jamaica,388,624
-Guatemala,320,618
-Madagascar,450,605
-Uganda,800,598
-Albania,008,555
-Lebanon,422,554
-Dominican Republic,214,415
-Yemen,887,413
-Panama,591,394
-North Macedonia,807,393
-Palestinian Territory,275,366
-Cameroon,120,346
-Libya,434,338
-Iceland,352,336
-Syria,760,335
-Moldova,498,325
-Bahrain,048,316
-Sudan,729,315
-Kuwait,414,314
-Cote d'Ivoire,384,304
-El Salvador,222,293
-Honduras,340,284
-Democratic Republic of the Congo,180,282
-Ghana,288,269
-Tanzania,834,233
-Kyrgyzstan,417,230
-Malta,470,224
-Macau,446,221
-Mauritania,478,218
-Mongolia,496,217
-Grenada,308,208
-Zambia,894,193
-Montenegro,499,190
-Curaçao,531,181
-Monaco,492,178
-Burkina Faso,854,177
-Botswana,072,173
-Angola,024,165
-Trinidad and Tobago,780,131
-Isle of Man,833,130
-Nicaragua,558,127
-Afghanistan,004,119
-Senegal,686,116
-Republic of Kosovo,,112
-Rwanda,646,111
-Togo,768,107
-Gabon,266,97
-Mauritius,480,94
-Zimbabwe,716,94
-Brunei,096,84
-Malawi,454,84
-Barbados,052,82
+Uganda,800,667
+Madagascar,450,659
+Yemen,887,606
+El Salvador,222,589
+Panama,591,588
+Iceland,352,566
+Palestinian Territory,275,546
+Honduras,340,484
+Moldova,498,463
+Libya,434,455
+Republic of Kosovo,,450
+Tanzania,834,431
+Montenegro,499,427
+Bahrain,048,421
+Cote d'Ivoire,384,416
+Sudan,729,391
+Cameroon,120,384
+Mauritania,478,344
+Mongolia,496,337
+Democratic Republic of the Congo,180,324
+Burkina Faso,854,319
+Malta,470,306
+Maldives,462,305
+Kyrgyzstan,417,297
+Senegal,686,287
+Macau,446,276
+Reunion,638,273
+Grenada,308,258
+Rwanda,646,256
+Zambia,894,253
+Curaçao,531,231
+Angola,024,226
+Nicaragua,558,217
+Afghanistan,004,204
+Monaco,492,203
+Botswana,072,202
+Namibia,516,182
+Zimbabwe,716,181
+Malawi,454,178
+Trinidad and Tobago,780,176
+Eritrea,232,142
+Isle of Man,833,131
+Togo,768,128
+Guyana,328,126
+Gabon,266,122
+Laos,418,118
+Cuba,192,115
+Benin,204,114
+Republic of the Congo,178,113
+Bhutan,064,105
+Barbados,052,101
+Mauritius,480,97
+Somalia,706,92
+Mozambique,508,90
+Brunei,096,86
 French Guiana,254,81
-Bhutan,064,80
-Reunion,638,80
-Cuba,192,70
+Jersey,832,67
 Liechtenstein,438,65
-Guyana,328,58
-Andorra,020,57
-Namibia,516,57
+Suriname,740,60
+Lesotho,426,60
+Andorra,020,58
 Guinea-Bissau,624,56
-Laos,418,52
+Tajikistan,762,51
 Papua New Guinea,598,51
 Vanuatu,548,51
-Suriname,740,48
-Maldives,462,44
-Mozambique,508,43
+Cape Verde,132,50
+Fiji,242,46
+Saint Lucia,662,44
 Bermuda,060,42
+The Bahamas,044,42
 Timor-Leste,626,40
-Tajikistan,762,35
+Northern Mariana Islands,580,39
+Tonga,776,39
+Greenland,304,38
+Chad,148,38
+British Virgin Islands,092,36
 Sierra Leone,694,34
-Republic of the Congo,178,34
+Niger,562,31
 Liberia,430,28
+Saint Vincent and the Grenadines,670,27
 The Gambia,270,27
-Jersey,832,23
-The Bahamas,044,18
+French Polynesia,258,25
 Eswatini,748,15
-Dominica,212,13
-British Virgin Islands,092,10
-Cape Verde,132,9
-Turkmenistan,795,9
+Dominica,212,14
+Mali,466,13
+Turkmenistan,795,10
 Burundi,108,8
 Cayman Islands,136,7
-Mali,466,7
-Fiji,242,7
+Martinique,474,6
+Haiti,332,6
 Turks and Caicos Islands,796,5
 Czech Republic,,4
-Martinique,474,4
+New Caledonia,540,4
 Djibouti,262,4
-Benin,204,3
-Somalia,706,3
-Haiti,332,3
-Saint Vincent and the Grenadines,670,2
+Sint Maarten,534,3
+Saint Kitts and Nevis,659,2
 Sao Tome and Principe,678,2
-Sint Maarten,534,2
-Niger,562,1
-Tonga,776,1
-Palau,585,1
-Tuvalu,798,1
-South Sudan,728,1
+Guadeloupe,312,2
 Guernsey,831,1
 Falkland Islands (Islas Malvinas),238,1
 Equatorial Guinea,226,1
+South Sudan,728,1
+Saint Martin,663,1
+Tuvalu,798,1
+Palau,585,1
