@@ -11,7 +11,7 @@ items:
   - type: MetricsContainer
     items:
       - title: HRA Resources
-        tooltip: Statistics covering data usage from HRA resources up to September 9, 2026.
+        tooltip: Statistics covering data usage from HRA resources up to December 9, 2026.
         items:
           # - label: HRA papers
           #   count: 1011
@@ -20,7 +20,7 @@ items:
           #   count: 29756
           #   source: https://docs.google.com/spreadsheets/d/12bFvYEBP82Zg9xGpXawa8aJN_K10URIf_slt9-VMZPI/edit?gid=946248573#gid=946248573&range=C146
           - label: SOP downloads
-            count: 21176
+            count: 18828
             source: src/usage/sop-downloads.js
           - label: VHMOOC students
             count: 310
@@ -39,21 +39,21 @@ items:
           - label: HRA KG requests
             count: 6744683
       - title: Ontology Requests
-        tooltip: Number of web requests to HRA data via external data providers up to June 9, 2026.
+        tooltip: Number of web requests to HRA data via external data providers up to December 9, 2026.
         items:
           - label: EBI OLS requests
-            count: 57293
-            source: 'email (Re: "Updated # of web requests for HRA and CCF via OLS") .. 11531(original) + 17016 + 11030 (June 1-Dec 11, 2025) + 12824 + 4892 (Jan 1-June 9, 2026)'
+            count: 177169
+            source: 'email (Re: "Updated # of web requests for HRA and CCF via OLS") .. 11531(original) + 17016 + 11030 (June 1-Dec 11, 2025) + 128448 + 9144 (Jan 1-December 9, 2026)'
           - label: NCBO BioPortal requests
-            count: 110448
+            count: 143921
             source: https://bioportal.bioontology.org/ontologies/CCF + HRA
           # - label: Ontobee Requests
           #   count: -1
           - label: NIH3D requests for 3D DOs
-            count: 54097
+            count: 102477
             source: email - sum of viewCounts
           - label: BioArt requests for 2D DOs
-            count: 16030
+            count: 16030 # waiting on new number
             source: email - sum of page views
   - type: VegaContainer
     title: Digital Object Usage
