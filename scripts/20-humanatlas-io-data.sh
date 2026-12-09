@@ -2,7 +2,8 @@
 shopt -s extglob
 set -ev
 
-ENDPOINT=https://lod.humanatlas.io/sparql
+ENDPOINT=https://hra-apis.cns.iu.edu/hra-kg/blazegraph/namespace/kb/sparql
+# ENDPOINT=https://lod.humanatlas.io/sparql
 # ENDPOINT=http://localhost:8080/blazegraph/namespace/kb/sparql
 
 ./src/cli/sparql-select.sh $ENDPOINT queries/sparql/humanatlas.io/ref-organs.rq > data/humanatlas.io/ref-organs.csv

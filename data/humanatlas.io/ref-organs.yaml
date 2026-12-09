@@ -553,7 +553,7 @@
           crosswalkUrl: https://cdn.humanatlas.io/digital-objects/ref-organ/uterus-female/v1.2/assets/crosswalk.csv
           files: []
     - label: epiploic appendage of transverse colon
-      icon: null
+      icon: organ:adipose
       cards:
         - label: Female
           alt: epiploic appendage of transverse colon, Female
@@ -583,7 +583,7 @@
           crosswalkUrl: https://cdn.humanatlas.io/digital-objects/ref-organ/intervertebral-disk-male/v1.0/assets/crosswalk.csv
           files: []
     - label: omentum
-      icon: null
+      icon: organ:adipose
       cards:
         - label: Female
           alt: omentum, Female

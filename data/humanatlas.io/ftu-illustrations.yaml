@@ -400,38 +400,6 @@
               url: https://cdn.humanatlas.io/digital-objects/2d-ftu/thymus-thymus-lobule/v1.5/assets/2d-ftu-thymus-thymus-lobule.png
             - label: SVG
               url: https://cdn.humanatlas.io/digital-objects/2d-ftu/thymus-thymus-lobule/v1.5/assets/2d-ftu-thymus-thymus-lobule.svg
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 - version: '2.4'
   organData:
     - label: Kidney
