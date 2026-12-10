@@ -9,7 +9,7 @@ PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX UBERON: <http://purl.obolibrary.org/obo/UBERON_>
 PREFIX HRA: <https://purl.humanatlas.io/collection/hra>
 
-SELECT ?organ ?type (COUNT(*) as ?count)
+SELECT ?organ ?type (COUNT(DISTINCT ?digitalObject) as ?count)
 FROM HRA:
 WHERE {
   # CTAnn Crosswalks
@@ -19,8 +19,10 @@ WHERE {
       GRAPH <https://purl.humanatlas.io/graph/ctann-crosswalks> {
         [] a ccf:AnnotationItem ;
             ccf:organ_id ?organIri ;
-            ccf:tool ?digitalObject .
+            ccf:tool ?tool .
       }
+      # Count each (tool, organ) pair once, even when the organ has several pref labels
+      BIND(CONCAT(STR(?tool), '|', STR(?organIri)) as ?digitalObject)
 
       ?organIri ccf:ccf_pref_label ?organPrefLabel .
       BIND(LCASE(STR(?organPrefLabel)) as ?organLabel)
@@ -52,6 +54,13 @@ WHERE {
       ccf:sample_organ ?organIri .
 
     ?organIri rdfs:label ?organLabel .
+    # If an OMAP lists both a general and a more specific organ (e.g., 'tonsil' and
+    # 'palatine tonsil'), only count the more specific one
+    OPTIONAL {
+      ?digitalObject ccf:sample_organ [ rdfs:label ?otherOrganLabel ] .
+      FILTER(STRENDS(STR(?otherOrganLabel), CONCAT(' ', STR(?organLabel))))
+    }
+    FILTER(!BOUND(?otherOrganLabel))
     BIND("OMAP" as ?type)
   }
   UNION
@@ -69,8 +78,9 @@ WHERE {
   }
   FILTER(!CONTAINS(STR(?digitalObject), 'crosswalk'))
 
-  BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+  BIND(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
       REPLACE(LCASE(?organLabel), 'left ', ''), 'right ', ''),
+      'bladder organ', 'urinary bladder'),
       'skin of body', 'skin'),
       'male reproductive system', 'prostate gland'),
       'extrapulmonary bronchus', 'main bronchus'),
