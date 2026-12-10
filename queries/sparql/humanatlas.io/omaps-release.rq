@@ -17,12 +17,20 @@ PREFIX body: <http://purl.obolibrary.org/obo/UBERON_0013702>
 # (<graphAndVersion>#OMAP-<n>) and its antibodies (<graphAndVersion>#AB_...) have versioned IRIs,
 # so they are scoped to their OMAP by IRI prefix.
 
-SELECT ?omapId (?graphAndVersion as ?url)
-  ?organ ?tissuePreservationMethod ?imagingMethod
+# OMAPs that cover several organs are merged into one row, with organs joined by ', '.
+
+SELECT ?omapId ?url
+  (GROUP_CONCAT(?sampleOrgan; separator=', ') as ?organ)
+  ?tissuePreservationMethod ?imagingMethod
   ?csv ?xlsx ('TODO: Ellen fills in' as ?representativeDataset)
   ?as ?ct ?bp
   ('CSV' as ?csvLabel)
   ('Link' as ?rpLabel)
+WHERE {
+{
+SELECT ?omapId (?graphAndVersion as ?url) ?omapOrder
+  (?organ as ?sampleOrgan) ?tissuePreservationMethod ?imagingMethod
+  ?csv ?xlsx ?as ?ct ?bp
 WHERE {
   hint:Query hint:analytic "true" .
 
@@ -97,3 +105,7 @@ WHERE {
   # AS and CT are provided by SMEs at this time.
 }
 ORDER BY ?omapOrder ?organ
+}
+}
+GROUP BY ?omapId ?url ?omapOrder ?tissuePreservationMethod ?imagingMethod ?csv ?xlsx ?as ?ct ?bp
+ORDER BY ?omapOrder
