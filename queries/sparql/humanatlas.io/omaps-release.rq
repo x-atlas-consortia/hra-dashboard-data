@@ -64,6 +64,13 @@ WHERE {
       ccf:tissue_preservation ?tissuePreservationMethod ;
       ccf:study_method ?imagingMethod ;
     .
+    # If an OMAP lists both a general and a more specific organ (e.g., 'tonsil' and
+    # 'palatine tonsil'), only keep the more specific one
+    OPTIONAL {
+      ?experiment ccf:sample_organ [ rdfs:label ?otherOrgan ] .
+      FILTER(STRENDS(STR(?otherOrgan), CONCAT(' ', STR(?organ))))
+    }
+    FILTER(!BOUND(?otherOrgan))
   }
   FILTER(STRSTARTS(STR(?experiment), CONCAT(STR(?graphAndVersion), '#')))
 
@@ -89,4 +96,4 @@ WHERE {
 
   # AS and CT are provided by SMEs at this time.
 }
-ORDER BY ?omapOrder
+ORDER BY ?omapOrder ?organ
