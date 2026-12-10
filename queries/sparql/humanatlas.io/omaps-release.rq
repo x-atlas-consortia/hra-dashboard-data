@@ -18,9 +18,16 @@ PREFIX body: <http://purl.obolibrary.org/obo/UBERON_0013702>
 # so they are scoped to their OMAP by IRI prefix.
 
 # OMAPs that cover several organs are merged into one row, with organs joined by ', '.
+# GROUP_CONCAT does not guarantee an order, so for up to two organs (all current OMAPs)
+# the list is built from MIN and MAX to keep it alphabetical and stable between runs.
 
 SELECT ?omapId ?url
-  (GROUP_CONCAT(?sampleOrgan; separator=', ') as ?organ)
+  (IF(COUNT(DISTINCT ?sampleOrgan) <= 2,
+    IF(MIN(?sampleOrgan) = MAX(?sampleOrgan),
+      MIN(?sampleOrgan),
+      CONCAT(MIN(?sampleOrgan), ', ', MAX(?sampleOrgan))),
+    GROUP_CONCAT(DISTINCT ?sampleOrgan; separator=', ')
+  ) as ?organ)
   ?tissuePreservationMethod ?imagingMethod
   ?csv ?xlsx ('TODO: Ellen fills in' as ?representativeDataset)
   ?as ?ct ?bp
