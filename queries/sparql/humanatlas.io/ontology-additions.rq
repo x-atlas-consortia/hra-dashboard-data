@@ -1,0 +1,28 @@
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Terms added to Uberon and CL on request of the HRA (tagged with the added_by_HRA subset) and their logical
+# axioms (rdfs:subClassOf and owl:equivalentClass statements), counted cumulatively in the ontology versions
+# loaded in the KG. PCL has no such subset, so it is not included.
+#
+# Blazegraph note: filters on variables bound by VALUES must stay outside the GRAPH blocks, or no rows match.
+SELECT ?ontology (COUNT(DISTINCT ?term) as ?terms_added) (COUNT(?o) as ?axioms_added)
+WHERE {
+  SELECT DISTINCT ?ontology ?term ?p ?o
+  WHERE {
+    VALUES (?ontology ?graph ?prefix ?subset) {
+      ("Uberon" <https://purl.humanatlas.io/vocab/uberon> "http://purl.obolibrary.org/obo/UBERON_" <http://purl.obolibrary.org/obo/uberon/core#added_by_HRA>)
+      ("CL" <https://purl.humanatlas.io/vocab/cl> "http://purl.obolibrary.org/obo/CL_" <http://purl.obolibrary.org/obo/cl#added_by_HRA>)
+    }
+    GRAPH ?graph { ?term oboInOwl:inSubset ?subset . }
+    FILTER(STRSTARTS(STR(?term), ?prefix))
+    FILTER NOT EXISTS { GRAPH ?graph { ?term owl:deprecated true } }
+    OPTIONAL {
+      GRAPH ?graph { ?term ?p ?o . }
+      FILTER(?p IN (rdfs:subClassOf, owl:equivalentClass))
+    }
+  }
+}
+GROUP BY ?ontology
+ORDER BY DESC(?ontology)

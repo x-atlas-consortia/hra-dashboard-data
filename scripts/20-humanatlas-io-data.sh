@@ -16,6 +16,7 @@ csvjson -I data/humanatlas.io/ftu-illustrations.csv | yq -y "$(cat queries/sparq
 ./src/cli/sparql-select.sh $ENDPOINT queries/sparql/humanatlas.io/asctb-release.rq > data/humanatlas.io/asctb-release.csv
 ./src/cli/sparql-select.sh $ENDPOINT queries/sparql/humanatlas.io/omaps-release.rq > data/humanatlas.io/omaps-release.csv
 ./src/cli/sparql-select.sh $ENDPOINT queries/sparql/humanatlas.io/ftu-cell-counts.rq > data/humanatlas.io/ftu-cell-counts.csv
+./src/cli/sparql-select.sh $ENDPOINT queries/sparql/humanatlas.io/ontology-additions.rq > data/humanatlas.io/ontology-additions.csv
 
 # The staging KG references staging CDN assets; point them at the production CDN path instead
 sed -i 's|https://cdn.humanatlas.io/hra-kg--staging/|https://cdn.humanatlas.io/digital-objects/|g' data/humanatlas.io/*.csv data/humanatlas.io/*.yaml
