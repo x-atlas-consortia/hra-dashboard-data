@@ -15,15 +15,15 @@ link:
 items:
   - type: MetricsContainer
     items:
-      - title: Digital Objects in HRA v2.5
+      - title: Digital Objects in HRA v2.6
         tooltip: High-level statistics about the number of digital objects in the HRA.
         items:
           - label: ASCT+B Tables
-            count: 36
+            count: 37
           - label: OMAP Tables
-            count: 38
+            count: 43
           - label: FTU Illustrations
-            count: 29
+            count: 27
           - label: 3D Anatomical Structure Models
             count: 1473
             source: https://grlc.io/api-git/hubmapconsortium/ccf-grlc/subdir/hra/as-3d-cnt.csv
@@ -37,19 +37,19 @@ items:
         source: https://cdn.humanatlas.io/digital-objects/high-level-stats.csv
         items:
           - label: Nodes
-            count: 2003386
+            count: 2339508
           - label: Edges
-            count: 218183797
+            count: 255476321
           - label: Size
-            count: 161110
+            count: 188068
             unit: MB
       - title: Ontologies Extended
         tooltip: Statistics covering how many terms were added to other biomedical ontologies during the course of HRA development.
         items:
           - label: Terms added to Uberon
-            count: 198
+            count: 520
           - label: Terms added to CL
-            count: 233
+            count: 157
           - label: Terms added to PCL
             count: 468
   - type: VegaContainer

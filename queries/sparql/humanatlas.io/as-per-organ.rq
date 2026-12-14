@@ -20,14 +20,22 @@ WHERE {
   ?refOrgan ccf:representation_of ?organIri ;
     ccf:organ_owner_sex ?sex .
   
-  OPTIONAL {
-    ?organIri ccf:ccf_pref_label ?organ_pref_label .
+  # Pick exactly one label per organ (some organs have multiple ccf_pref_labels, e.g.,
+  # 'urinary bladder' and 'bladder organ'). Prefer a pref label that matches the rdfs:label,
+  # then any other pref label, then the rdfs:label.
+  {
+    SELECT ?organIri (STRAFTER(MIN(?rankedLabel), '|') as ?organ_label)
+    WHERE {
+      { SELECT DISTINCT ?organIri WHERE { [] ccf:representation_of ?organIri . } }
+      OPTIONAL { ?organIri ccf:ccf_pref_label ?organ_pref_label . }
+      OPTIONAL { ?organIri rdfs:label ?organ_rdfs_label . }
+      BIND(IF(BOUND(?organ_pref_label),
+        CONCAT(IF(BOUND(?organ_rdfs_label) && LCASE(STR(?organ_pref_label)) = LCASE(STR(?organ_rdfs_label)), '0|', '1|'), STR(?organ_pref_label)),
+        CONCAT('2|', STR(?organ_rdfs_label))
+      ) as ?rankedLabel)
+    }
+    GROUP BY ?organIri
   }
-  OPTIONAL {
-    ?organIri rdfs:label ?organ_rdfs_label .
-  }
-
-  BIND(IF(BOUND(?organ_pref_label), ?organ_pref_label, ?organ_rdfs_label) as ?organ_label)
   BIND(REPLACE(LCASE(?organ_label), "skin of body", "skin") as ?organ)
   BIND(REPLACE(REPLACE(STR(?organIri), STR(UBERON:), 'UBERON:'), STR(FMA:), 'FMA:') as ?uberon_id)
 }

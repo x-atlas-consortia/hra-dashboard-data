@@ -29,19 +29,22 @@ WHERE {
   FILTER(?type IN ('asct-b', 'ref-organ') && !CONTAINS(?name, '-crosswalk') && !CONTAINS(?name, 'united-'))
   BIND(REPLACE(REPLACE(REPLACE(?name, '-', ' '), ' female', ''), ' male', '') as ?organ)
 
-  # 3D Reference Organs
+  # 3D Reference Organs: the organ the reference organ represents
   {
-    ?ref_organ a ccf:SpatialEntity ;
-      ccf:has_reference_organ ?ref_organ ;
+    ?entity a ccf:SpatialEntity ;
+      ccf:has_reference_organ ?entity ;
       ccf:representation_of ?term .
   }
   UNION
-  # ASCT+B tables
+  # ASCT+B tables: the terms in the first AS column
   {
-    [] a ccf:AnatomicalStructureRecord ;
+    ?entity a ccf:AnatomicalStructureRecord ;
       ccf:order_number 1 ;
       ccf:source_concept ?term .
   }
+  # Only the entity/records of this row's dataset: their versioned IRIs start with "<purl>#"
+  # (e.g. <purl>#primary, <purl>#R12-AS1). This filter must stay outside the UNION to see ?purl.
+  FILTER(STRSTARTS(STR(?entity), CONCAT(STR(?purl), '#')))
 
   BIND(REPLACE(REPLACE(STR(?term), 'http://purl.obolibrary.org/obo/UBERON_', 'UBERON:'), 'http://purl.org/sig/ont/fma/fma', 'FMA:') as ?ontology_id)
 }

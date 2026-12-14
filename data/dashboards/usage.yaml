@@ -53,7 +53,7 @@ items:
             count: 102477
             source: email - sum of viewCounts
           - label: BioArt requests for 2D DOs
-            count: 16030 # waiting on new number
+            count: 23478
             source: email - sum of page views
   - type: VegaContainer
     title: Digital Object Usage

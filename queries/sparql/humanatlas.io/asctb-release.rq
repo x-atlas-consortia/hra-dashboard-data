@@ -1,15 +1,49 @@
 PREFIX dcat: <http://www.w3.org/ns/dcat#>
-PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX schema: <http://schema.org/>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX ccf: <http://purl.org/ccf/>
-PREFIX obo: <http://purl.obolibrary.org/obo/>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
 PREFIX HRA: <https://purl.humanatlas.io/collection/hra>
 PREFIX ASCTB-TEMP: <https://purl.org/ccf/ASCTB-TEMP_>
-PREFIX has_characterizing_biomarker_set: <http://purl.obolibrary.org/obo/RO_0015004>
+PREFIX UBERON: <http://purl.obolibrary.org/obo/UBERON_>
+PREFIX CL: <http://purl.obolibrary.org/obo/CL_>
+PREFIX LMHA: <http://purl.obolibrary.org/obo/LMHA_>
+PREFIX FMA: <http://purl.org/sig/ont/fma/fma>
+PREFIX HGNCO: <http://purl.bioontology.org/ontology/HGNC/>
+
+# ASCT+B table statistics computed from the HRA collection graph only (plus the LOD catalog).
+#
+# The per-table ASCT+B graphs (https://purl.humanatlas.io/asct-b/<name>) are not used. In the
+# collection, their term-level facts (ccf_asctb_type, ccf_biomarker_type, ccf_part_of,
+# ccf_located_in) are merged across all tables, so each table's facts are rebuilt from its rows:
+# every row (ccf:AsctbRecord) has a versioned IRI <graphAndVersion>#R<n>, so it can be traced
+# back to its table. The rebuild follows hra-do-processor's src/normalization/normalize-asct-b.js:
+#   - terms:              source_concept of the row's AS / CT / BM cells
+#   - ccf_part_of:        each AS is part_of the previous AS in its row; the first is part_of body
+#   - ccf_located_in:     every CT of a row is located_in every AS of that row
+#   - ccf_biomarker_type: the type of a biomarker's first occurrence in the table
+#                         (by row, then gene < protein < lipids < metabolites < proteoforms)
+#   - cell marker descriptors (<graphAndVersion>#R<n>-cell-marker-descriptor) are used as-is
+#
+# Counts reflect only the terms in the table's own rows. The terms hra-do-processor adds to its
+# per-table graphs (patches.js: root terms, left/right organs, ...) are not counted, except that
+# the organ-specific ones are used for AS3D, because they link a table to its 3D reference organs
+# (e.g. left/right kidney). ASWithNoCT is counted per table (AS terms of the table that no CT of
+# the same table is located_in).
+#
+# Validation and the comparison with the previous per-table-graph query:
+# scratch/hra-collection-refactor/ (README.md, results/REPORT.md).
+#
+# Blazegraph notes (each of these gave wrong results or timeouts while this was being validated):
+#   - Do not add hint:analytic: it fails on this query ("UnsupportedOperationException: Read-only").
+#   - Joining two INCLUDEd named subqueries is slow and can silently drop results, especially
+#     when one named subquery is INCLUDEd in several places. Here every join is between one
+#     INCLUDE and graph patterns.
+#   - FILTER NOT EXISTS only works when the outer variables appear in its triple patterns, not
+#     only in a FILTER inside it. Other anti-joins are written as UNION + GROUP BY + HAVING.
+#   - Hash joins on aggregate (MIN/MAX) results drop matches.
+#   - IRIs computed with IRI(...) do not reliably join or group with stored IRIs, so ?graphAndVersion
+#     always comes from %tables and computed IRIs are only compared as strings.
 
 SELECT ?Organ ?csv ?table_version
   (COALESCE(?AS3D, 0) as ?AS3D)
@@ -32,311 +66,321 @@ SELECT ?Organ ?csv ?table_version
   (?graphAndVersion as ?url)
   ("CSV" as ?csvLabel)
 
+#### BEGIN FACTS (scripts/validate-facts.sh reuses these named subqueries)
+
+# ASCT+B tables in the HRA collection (crosswalks excluded), with their LOD catalog metadata
 WITH {
-  SELECT DISTINCT ?purl ?term ?biomarker
-  WHERE {    
-    GRAPH ?purl {
-      ?graph a owl:Ontology .
-      FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-      [] rdf:type ccf:CellMarkerDescriptor ;
-                ccf:primary_cell_type ?term ;
-                ccf:biomarker ?biomarker .
+  SELECT ?graphAndVersion ?purl ?name ?Organ ?csv ?table_version
+  WHERE {
+    GRAPH HRA: {
+      HRA: prov:hadMember ?graphAndVersion .
     }
-    hint:Query hint:analytic "true" .
+    GRAPH <https://lod.humanatlas.io> {
+      [] a dcat:Dataset ;
+        schema:name ?name ;
+        schema:additionalType ?type ;
+        schema:version ?table_version ;
+        rdfs:seeAlso ?graphAndVersion ;
+        prov:wasDerivedFrom ?rawData ;
+      .
+      FILTER(?type = 'asct-b' && !CONTAINS(?name, '-crosswalk'))
+      BIND(IRI(CONCAT('https://purl.humanatlas.io/asct-b/', ?name)) as ?purl)
+      BIND(REPLACE(?name, '-', ' ') as ?Organ)
+
+      ?rawData dcat:distribution [
+        dcat:downloadURL ?csv ;
+        dcat:mediaType ?mediaType ;
+      ]  .
+      FILTER(?mediaType = 'text/csv')
+    }
+  }
+} AS %tables
+
+# Rows of those tables: ccf:AsctbRecord <graphAndVersion>#R<n>
+WITH {
+  SELECT ?graphAndVersion ?rowRecord ?row
+  WHERE {
+    { SELECT DISTINCT ?graphAndVersion WHERE { INCLUDE %tables } }
+    GRAPH HRA: {
+      ?rowRecord a ccf:AsctbRecord ;
+        ccf:record_number ?row .
+    }
+    FILTER(STRSTARTS(STR(?rowRecord), CONCAT(STR(?graphAndVersion), '#')))
+  }
+} AS %rows
+
+# Organ-specific terms that hra-do-processor adds to a table's graph (by table name), linking the
+# table to its 3D reference organs. Used only for AS3D. Copied from hra-do-processor
+# src/normalization/patches.js; update this list if that file changes.
+WITH {
+  SELECT ?graphAndVersion ?type ?term ?parent
+  WHERE {
+    INCLUDE %tables
+    VALUES (?patchTable ?type ?term ?parent) {
+      ('kidney' 'AS' UBERON:0004538 UBERON:0002113)
+      ('kidney' 'AS' UBERON:0004539 UBERON:0002113)
+      ('bonemarrow-pelvis' 'AS' UBERON:0001270 UBERON:0013702)
+      ('bonemarrow-pelvis' 'AS' UBERON:0002371 UBERON:0001270)
+      ('blood-pelvis' 'AS' UBERON:0001270 UBERON:0013702)
+      ('blood-pelvis' 'AS' UBERON:0000178 UBERON:0001270)
+      ('blood-vasculature' 'AS' UBERON:0004537 UBERON:0013702)
+      ('lung' 'AS' UBERON:0002048 UBERON:0013702)
+      ('lung' 'AS' UBERON:0001004 UBERON:0002048)
+      ('lymph-node' 'AS' UBERON:0002509 UBERON:0000029)
+      ('eye' 'AS' UBERON:0004548 UBERON:0000970)
+      ('eye' 'AS' UBERON:0004549 UBERON:0000970)
+      ('fallopian-tube' 'AS' UBERON:0001303 UBERON:0003889)
+      ('fallopian-tube' 'AS' UBERON:0001302 UBERON:0003889)
+      ('knee' 'AS' FMA:24978 UBERON:0001465)
+      ('knee' 'AS' FMA:24977 UBERON:0001465)
+      ('mammary-gland' 'AS' UBERON:0001911 UBERON:0013702)
+      ('mammary-gland' 'AS' FMA:57991 UBERON:0001911)
+      ('mammary-gland' 'AS' FMA:57987 UBERON:0001911)
+      ('ovary' 'AS' UBERON:0002119 UBERON:0000992)
+      ('ovary' 'AS' UBERON:0002118 UBERON:0000992)
+      ('ureter' 'AS' UBERON:0001223 UBERON:0000056)
+      ('ureter' 'AS' UBERON:0001222 UBERON:0000056)
+      ('spinal-cord' 'AS' UBERON:0002240 UBERON:0013702)
+    }
+    FILTER(?patchTable = STR(?name))
+  }
+} AS %patches
+
+# AS terms per table (= GRAPH ?purl { ?term ccf:ccf_asctb_type 'AS' })
+WITH {
+  SELECT DISTINCT ?graphAndVersion ?term
+  WHERE {
+    {
+      INCLUDE %rows
+      GRAPH HRA: {
+        ?rowRecord ccf:anatomical_structure [ ccf:source_concept ?term ] .
+      }
+    }
+  }
+} AS %as_terms
+
+# CT terms per table (= GRAPH ?purl { ?term ccf:ccf_asctb_type 'CT' })
+WITH {
+  SELECT DISTINCT ?graphAndVersion ?term
+  WHERE {
+    {
+      INCLUDE %rows
+      GRAPH HRA: {
+        ?rowRecord ccf:cell_type [ ccf:source_concept ?term ] .
+      }
+    }
+  }
+} AS %ct_terms
+
+# BM terms per table with their biomarker type
+# (= GRAPH ?purl { ?term ccf:ccf_asctb_type 'BM' ; ccf:ccf_biomarker_type ?bm_type }).
+# The first occurrence wins: patches first, then by row, then by biomarker column
+# (column order in a row, from hra-do-processor api.model.js: gene, protein, lipids, metabolites,
+# proteoforms).
+WITH {
+  SELECT ?graphAndVersion ?term ?bm_type
+  WHERE {
+    {
+      SELECT ?graphAndVersion ?term (MIN(?key) as ?firstKey)
+      WHERE {
+        {
+          VALUES (?markerProperty ?bmRank) {
+            (ccf:gene_marker 1)
+            (ccf:protein_marker 2)
+            (ccf:lipid_marker 3)
+            (ccf:metabolite_marker 4)
+            (ccf:proteoform_marker 5)
+          }
+          INCLUDE %rows
+          GRAPH HRA: {
+            ?rowRecord ?markerProperty [ ccf:source_concept ?term ] .
+          }
+          BIND(?row * 10 + ?bmRank as ?key)
+        }
+      }
+      GROUP BY ?graphAndVersion ?term
+    }
+    BIND(?firstKey - 10 * FLOOR(?firstKey / 10) as ?bmRank)
+    BIND(IF(?bmRank = 1, 'gene', IF(?bmRank = 2, 'protein', IF(?bmRank = 3, 'lipids',
+      IF(?bmRank = 4, 'metabolites', IF(?bmRank = 5, 'proteoforms', 'unknown'))))) as ?bm_type)
+  }
+} AS %bm_terms
+
+# AS part_of AS per table (= GRAPH ?purl { ?as1 ccf:ccf_part_of ?as2 }): each AS is part_of the AS
+# one position to its left in the row; the AS in position 1 is part_of body. (The processor's
+# "previous AS in the row" is exactly position - 1: it numbers the cells after dropping invalid
+# ones, unless it runs with the non-default --exclude-bad-values option.)
+# The cell to the left is looked up by IRI, <rowRecord>-AS<position> (hra-do-processor
+# generateAsInstanceId); this is ~5x faster on lod.humanatlas.io than pairing cells by position.
+WITH {
+  SELECT DISTINCT ?graphAndVersion ?as1 ?as2
+  WHERE {
+    {
+      INCLUDE %rows
+      GRAPH HRA: {
+        ?rowRecord ccf:anatomical_structure ?cell .
+        ?cell ccf:source_concept ?child ;
+          ccf:order_number ?order .
+        FILTER(?order > 1)
+      }
+      BIND(IRI(CONCAT(STR(?rowRecord), '-AS', STR(?order - 1))) as ?parentCell)
+      GRAPH HRA: {
+        ?parentCell ccf:source_concept ?parent .
+      }
+    } UNION {
+      INCLUDE %rows
+      GRAPH HRA: {
+        ?rowRecord ccf:anatomical_structure [ ccf:source_concept ?child ; ccf:order_number 1 ] .
+      }
+      BIND(UBERON:0013702 as ?parent)
+    }
+    BIND(STR(?child) as ?as1)
+    BIND(STR(?parent) as ?as2)
+  }
+} AS %as_as
+
+# CT located_in AS per table (= GRAPH ?purl { ?ct ccf:ccf_located_in ?as }):
+# every CT of a row is located_in every AS of that row
+WITH {
+  SELECT DISTINCT ?graphAndVersion ?as ?ct
+  WHERE {
+    INCLUDE %rows
+    GRAPH HRA: {
+      ?rowRecord ccf:cell_type [ ccf:source_concept ?ct ] ;
+        ccf:anatomical_structure [ ccf:source_concept ?as ] .
+    }
+  }
+} AS %as_ct
+
+# CT -> biomarker pairs per table, from the table's cell marker descriptors
+# (= the original query's %ct_bm)
+WITH {
+  SELECT DISTINCT ?graphAndVersion ?term ?biomarker
+  WHERE {
+    INCLUDE %rows
+    GRAPH HRA: {
+      ?descriptor a ccf:CellMarkerDescriptor ;
+        ccf:source_record ?rowRecord ;
+        ccf:primary_cell_type ?term ;
+        ccf:biomarker ?biomarker .
+    }
   }
 } AS %ct_bm
 
+#### END FACTS
+
 WHERE {
-  hint:Query hint:analytic "true" .
-
-  GRAPH HRA: {
-    HRA: prov:hadMember ?graphAndVersion .
-  }
-  GRAPH <https://lod.humanatlas.io> {
-    [] a dcat:Dataset ;
-      schema:name ?name ;
-      schema:additionalType ?type ;
-      schema:version ?table_version ;
-      rdfs:seeAlso ?graphAndVersion ;
-      prov:wasDerivedFrom ?rawData ;
-    .
-    FILTER(?type = 'asct-b' && !CONTAINS(?name, '-crosswalk'))
-    BIND(IRI(CONCAT('https://purl.humanatlas.io/asct-b/', ?name)) as ?purl)
-    BIND(REPLACE(?name, '-', ' ') as ?Organ)
-
-    ?rawData dcat:distribution [
-      dcat:downloadURL ?csv ;
-      dcat:mediaType ?mediaType ;
-    ]  .
-    FILTER(?mediaType = 'text/csv')
-  }
+  INCLUDE %tables
 
   OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?AS3D)
+    SELECT ?graphAndVersion (COUNT(*) as ?AS) (SUM(?temp) as ?ASWithNoLink)
     WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'AS')
-        FILTER(EXISTS {
-          GRAPH HRA: {
-            ?refOrgan a ccf:SpatialEntity ; ccf:representation_of ?term .
-          }
-        })
-      }
+      INCLUDE %as_terms
+      BIND(IF(STRSTARTS(STR(?term), STR(ASCTB-TEMP:)), 1, 0) as ?temp)
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 
+  # AS terms with a 3D reference organ, including the organ-specific patch terms (left/right organs)
   OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?AS)
+    SELECT ?graphAndVersion (COUNT(DISTINCT ?term) as ?AS3D)
     WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'AS')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?CT)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'CT')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?B_Total)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'BM')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BG)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type ;
-        ccf:ccf_biomarker_type ?bm_type .
-        FILTER(?asctb_type = 'BM' && ?bm_type = 'gene')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BP)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type ;
-        ccf:ccf_biomarker_type ?bm_type .
-        FILTER(?asctb_type = 'BM' && ?bm_type = 'protein')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BM)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type ;
-        ccf:ccf_biomarker_type ?bm_type .
-        FILTER(?asctb_type = 'BM' && ?bm_type = 'metabolites')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BF)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type ;
-        ccf:ccf_biomarker_type ?bm_type .
-        FILTER(?asctb_type = 'BM' && ?bm_type = 'proteoforms')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BL)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type ;
-        ccf:ccf_biomarker_type ?bm_type .
-        FILTER(?asctb_type = 'BM' && ?bm_type = 'lipids')
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?ASWithNoLink)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'AS' && STRSTARTS(STR(?term), STR(ASCTB-TEMP:)))
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?CTWithNoLink)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'CT' && STRSTARTS(STR(?term), STR(ASCTB-TEMP:)))
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?BWithNoLink)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'BM' && STRSTARTS(STR(?term), STR(ASCTB-TEMP:)))
-      }
-    }
-    GROUP BY ?purl
-  }
-
-  OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?ASWithNoCT)
-    WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'AS')
-
-        GRAPH ?purl {
-          SELECT ?term (COUNT(DISTINCT(?ct)) as ?links)
-          WHERE {
-            ?term ccf:ccf_asctb_type ?asctb_type .
-            FILTER(?asctb_type = 'AS')
-            OPTIONAL {
-              ?ct ccf:ccf_located_in ?term .
-            }
-          }
-          GROUP BY ?term
-          HAVING(?links = 0)
+      { INCLUDE %as_terms }
+      UNION
+      { INCLUDE %patches FILTER(?type = 'AS') }
+      FILTER(EXISTS {
+        GRAPH HRA: {
+          ?refOrgan a ccf:SpatialEntity ; ccf:representation_of ?term .
         }
-      }
+      })
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 
+  # AS terms of the table that no CT is located_in, in ANY table. This is what the original
+  # query computes: its inner "GRAPH ?purl { SELECT ... }" subquery does not project ?purl, so
+  # Blazegraph evaluates it over all graphs. The HRA collection has the ccf_located_in edges of all
+  # tables. (A per-table count would anti-join %as_ct instead, like CTWithNoB does with %ct_bm.)
   OPTIONAL {
-    SELECT ?purl (COUNT(DISTINCT(?term)) as ?CTWithNoB)
+    SELECT ?graphAndVersion (COUNT(*) as ?ASWithNoCT)
     WHERE {
-      GRAPH ?purl {
-        ?graph a owl:Ontology .
-        FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-        ?term ccf:ccf_asctb_type ?asctb_type .
-        FILTER(?asctb_type = 'CT')
-
-        FILTER NOT EXISTS {
-          INCLUDE %ct_bm
-        }
+      SELECT ?graphAndVersion ?termKey
+      WHERE {
+        { INCLUDE %as_terms BIND(0 as ?hasCT) }
+        UNION
+        { INCLUDE %as_ct BIND(?as as ?term) BIND(1 as ?hasCT) }
+        BIND(STR(?term) as ?termKey)
       }
-      FILTER(CONTAINS(STR(?purl), '/asct-b/') && !CONTAINS(STR(?purl), '-crosswalk'))
+      GROUP BY ?graphAndVersion ?termKey
+      HAVING(MAX(?hasCT) = 0)
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 
   OPTIONAL {
-    SELECT ?purl (COUNT(*) as ?AS_AS)
+    SELECT ?graphAndVersion (COUNT(*) as ?CT) (SUM(?temp) as ?CTWithNoLink)
     WHERE {
-      {
-        SELECT DISTINCT ?purl ?as1 ?as2
-        WHERE {
-          GRAPH ?purl {
-            ?graph a owl:Ontology .
-            FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-            ?as1 ccf:ccf_part_of ?as2 .
-          }
-        }
-      }
+      INCLUDE %ct_terms
+      BIND(IF(STRSTARTS(STR(?term), STR(ASCTB-TEMP:)), 1, 0) as ?temp)
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 
+  # CT terms without a biomarker in a cell marker descriptor of the table
   OPTIONAL {
-    SELECT ?purl (COUNT(*) as ?AS_CT)
+    SELECT ?graphAndVersion (COUNT(*) as ?CTWithNoB)
     WHERE {
-      {
-        SELECT DISTINCT ?purl ?as ?ct
-        WHERE {
-          GRAPH ?purl {
-            ?graph a owl:Ontology .
-            FILTER(STRSTARTS(STR(?graph), 'https://purl.humanatlas.io/asct-b/'))
-
-            ?ct ccf:ccf_located_in ?as .
-          }
-        }
+      SELECT ?graphAndVersion ?termKey
+      WHERE {
+        { INCLUDE %ct_terms BIND(0 as ?hasB) }
+        UNION
+        { INCLUDE %ct_bm BIND(1 as ?hasB) }
+        BIND(STR(?term) as ?termKey)
       }
+      GROUP BY ?graphAndVersion ?termKey
+      HAVING(MAX(?hasB) = 0)
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 
   OPTIONAL {
-    SELECT ?purl (COUNT(*) as ?CT_BM)
+    SELECT ?graphAndVersion
+      (COUNT(*) as ?B_Total)
+      (SUM(?temp) as ?BWithNoLink)
+      (SUM(IF(?bm_type = 'gene', 1, 0)) as ?BG)
+      (SUM(IF(?bm_type = 'protein', 1, 0)) as ?BP)
+      (SUM(IF(?bm_type = 'metabolites', 1, 0)) as ?BM)
+      (SUM(IF(?bm_type = 'proteoforms', 1, 0)) as ?BF)
+      (SUM(IF(?bm_type = 'lipids', 1, 0)) as ?BL)
+    WHERE {
+      INCLUDE %bm_terms
+      BIND(IF(STRSTARTS(STR(?term), STR(ASCTB-TEMP:)), 1, 0) as ?temp)
+    }
+    GROUP BY ?graphAndVersion
+  }
+
+  OPTIONAL {
+    SELECT ?graphAndVersion (COUNT(*) as ?AS_AS)
+    WHERE {
+      INCLUDE %as_as
+    }
+    GROUP BY ?graphAndVersion
+  }
+
+  OPTIONAL {
+    SELECT ?graphAndVersion (COUNT(*) as ?AS_CT)
+    WHERE {
+      INCLUDE %as_ct
+    }
+    GROUP BY ?graphAndVersion
+  }
+
+  OPTIONAL {
+    SELECT ?graphAndVersion (COUNT(*) as ?CT_BM)
     WHERE {
       INCLUDE %ct_bm
     }
-    GROUP BY ?purl
+    GROUP BY ?graphAndVersion
   }
 }
 ORDER BY ?purl

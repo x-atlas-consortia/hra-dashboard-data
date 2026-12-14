@@ -42,6 +42,7 @@ large intestine,ASCT+B Table,1
 large intestine,CTAnn Crosswalks,3
 large intestine,2D FTU Illustration,1
 large intestine,3D Reference Organ,2
+large intestine,OMAP,1
 larynx,3D Reference Organ,2
 liver,ASCT+B Table,1
 liver,CTAnn Crosswalks,3
@@ -52,7 +53,7 @@ lung,ASCT+B Table,1
 lung,CTAnn Crosswalks,4
 lung,2D FTU Illustration,2
 lung,3D Reference Organ,2
-lung,OMAP,4
+lung,OMAP,6
 lymph node,ASCT+B Table,1
 lymph node,CTAnn Crosswalks,5
 lymph node,3D Reference Organ,2
@@ -63,7 +64,7 @@ main bronchus,3D Reference Organ,2
 mammary gland,CTAnn Crosswalks,1
 manubrium,3D Reference Organ,1
 mouth,ASCT+B Table,1
-mouth,2D FTU Illustration,3
+mouth,2D FTU Illustration,4
 mouth,3D Reference Organ,2
 mouth mucosa,OMAP,1
 muscular system,ASCT+B Table,1
@@ -77,7 +78,7 @@ palatine tonsil,3D Reference Organ,4
 palatine tonsil,OMAP,3
 pancreas,ASCT+B Table,1
 pancreas,CTAnn Crosswalks,3
-pancreas,2D FTU Illustration,4
+pancreas,2D FTU Illustration,2
 pancreas,3D Reference Organ,2
 pancreas,OMAP,3
 peripheral nervous system,ASCT+B Table,1
@@ -90,15 +91,17 @@ prostate gland,ASCT+B Table,1
 prostate gland,CTAnn Crosswalks,4
 prostate gland,2D FTU Illustration,1
 prostate gland,3D Reference Organ,1
+prostate gland female,ASCT+B Table,1
 renal pelvis,3D Reference Organ,4
 saliva-secreting gland,OMAP,1
 set of lactiferous glands in breast,3D Reference Organ,2
+skeletal muscle tissue,CTAnn Crosswalks,1
 skeleton,ASCT+B Table,1
 skin,ASCT+B Table,1
-skin,CTAnn Crosswalks,6
+skin,CTAnn Crosswalks,3
 skin,2D FTU Illustration,3
 skin,3D Reference Organ,2
-skin,OMAP,2
+skin,OMAP,4
 small intestine,ASCT+B Table,1
 small intestine,CTAnn Crosswalks,3
 small intestine,2D FTU Illustration,1
@@ -109,20 +112,22 @@ spleen,ASCT+B Table,1
 spleen,CTAnn Crosswalks,3
 spleen,2D FTU Illustration,2
 spleen,3D Reference Organ,2
-spleen,OMAP,1
+spleen,OMAP,2
 sternum,3D Reference Organ,1
 subcutaneous abdominal adipose tissue,3D Reference Organ,2
 thymus,ASCT+B Table,1
-thymus,CTAnn Crosswalks,6
+thymus,CTAnn Crosswalks,3
 thymus,2D FTU Illustration,1
 thymus,3D Reference Organ,2
-thymus,OMAP,1
+thymus,OMAP,2
 tongue,CTAnn Crosswalks,3
 trachea,ASCT+B Table,1
 trachea,CTAnn Crosswalks,1
 trachea,3D Reference Organ,2
 ureter,ASCT+B Table,1
 ureter,3D Reference Organ,4
+urethra female,ASCT+B Table,1
+urethra male,ASCT+B Table,1
 urinary bladder,ASCT+B Table,1
 urinary bladder,CTAnn Crosswalks,3
 urinary bladder,3D Reference Organ,2
